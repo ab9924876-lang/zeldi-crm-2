@@ -1,5 +1,5 @@
 // סכמת מסד הנתונים – זלדי CRM
-// פיתוח: SQLite. פרודקשן: שנו provider ל-"postgresql" (אין צורך בשינוי נוסף בסכמה).
+// מסד הנתונים: Postgres (Neon / Vercel Postgres / Supabase). לפיתוח מקומי עם SQLite – שנו provider ל-"sqlite".
 // הערכים "enum" נשמרים כמחרוזות כדי שהסכמה תעבוד זהה ב-SQLite וב-Postgres;
 // הרשימות המותרות מוגדרות ב-src/lib/constants.ts
 
@@ -8,7 +8,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
