@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "ZeldiYadZorem";
+  src: url("/brand/ZeldiYad-Zorem.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root { color-scheme: light; }
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-zeldi-mist text-zeldi-deep font-sans antialiased; }
+
+/* כתב היד של זלדי – תמיד דק (שחיקה של קווי האות במסנן SVG, ראו ThinHandFilter) */
+.hand-thin { font-family: "ZeldiYadZorem", Assistant, sans-serif; filter: url(#zeldi-thin); line-height: 1.4; }
+
+@layer components {
+  .card { @apply bg-white rounded-3xl shadow-card ring-1 ring-zeldi-line; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset whitespace-nowrap; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 h-11 text-[15px] font-semibold transition active:scale-[.97] disabled:opacity-50; }
+  .btn-primary { @apply btn bg-zeldi-purple text-white hover:bg-zeldi-deep; }
+  .btn-mauve { @apply btn bg-zeldi-mauve text-white hover:brightness-95; }
+  .btn-soft { @apply btn bg-zeldi-mist text-zeldi-purple ring-1 ring-zeldi-line hover:bg-violet-50; }
+  .btn-ghost { @apply btn text-zeldi-purple hover:bg-zeldi-mist; }
+  .btn-wa { @apply btn bg-[#25D366] text-white hover:brightness-95; }
+  .input { @apply w-full h-12 rounded-2xl border-0 bg-zeldi-mist px-4 text-[16px] text-zeldi-deep ring-1 ring-inset ring-zeldi-line placeholder:text-zeldi-purple/35 focus:ring-2 focus:ring-zeldi-mauve outline-none; }
+  textarea.input { @apply h-auto py-3 leading-relaxed; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-zeldi-purple/80; }
+  .h-title { @apply font-display font-extrabold text-zeldi-purple tracking-tight; }
+  .tagline { @apply text-[11px] tracking-[.35em] text-zeldi-purple/60 font-normal; }
+}
+
+.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem); }
+@media (min-width: 1024px) { .pb-safe { padding-bottom: 2rem; } }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }

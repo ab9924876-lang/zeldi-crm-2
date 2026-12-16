@@ -1,0 +1,170 @@
+// סכמת מסד הנתונים – זלדי CRM
+// פיתוח: SQLite. פרודקשן: שנו provider ל-"postgresql" (אין צורך בשינוי נוסף בסכמה).
+// הערכים "enum" נשמרים כמחרוזות כדי שהסכמה תעבוד זהה ב-SQLite וב-Postgres;
+// הרשימות המותרות מוגדרות ב-src/lib/constants.ts
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// לקוח או ליד (stage = LEAD / CUSTOMER)
+model Customer {
+  id           String   @id @default(cuid())
+  name         String
+  stage        String   @default("LEAD") // LEAD | CUSTOMER | INACTIVE
+  kind         String   @default("PRIVATE") // PRIVATE | SCHOOL | SEMINAR | INSTITUTION | COMPANY | COMMUNITY
+  organization String? // שם בית ספר / סמינר / מתנ"ס
+  contactName  String? // איש הקשר אם הלקוח הוא מוסד
+  phone        String
+  phone2       String?
+  email        String?
+  city         String?
+  leadSource   String? // אינסטגרם / המלצה / גוגל ...
+  notes        String?
+  tags         String? // מופרד בפסיקים
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events    Event[]
+  documents Document[]
+  messages  MessageLog[]
+
+  @@index([phone])
+  @@index([stage])
+}
+
+/// מפעילה / מפעיל בשטח
+model Operator {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  color     String   @default("#AC5081")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  events Event[]
+}
+
+/// אירוע / הפעלה / השכרה
+model Event {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  activityType     String // DRUMS | ULTRA | BOUNCY | JUMP_SHOES | SCHOOL | SEMINAR | PRIVATE | DANCE | OTHER
+  equipmentDetails String? // "השכרת 40 זוגות נעלי קפיצה כולל משלוח"
+  participants     Int?
+
+  startAt DateTime // שעת התחלה (UTC; מוצג לפי Asia/Jerusalem)
+  endAt   DateTime?
+
+  address          String?
+  city             String?
+  siteContactName  String?
+  siteContactPhone String?
+
+  operatorId String?
+  operator   Operator? @relation(fields: [operatorId], references: [id], onDelete: SetNull)
+
+  status String @default("TENTATIVE") // TENTATIVE | CONFIRMED | COMPLETED | CANCELLED
+
+  // כספים (₪ שלמים)
+  price      Int    @default(0) // מחיר סופי שסוכם
+  paidAmount Int    @default(0) // סכום ששולם עד כה (מתעדכן אוטומטית מטבלת Payment)
+  paymentDue String? // הערה לתנאי תשלום ("שוטף+30", "במזומן בשטח")
+
+  notes        String? // דגשים פנימיים
+  clientNotes  String? // דגשים ללקוח – נכנסים להודעת התזכורת
+  autoMessages Boolean @default(true) // כיבוי הודעות אוטומטיות לאירוע ספציפי
+
+  // חיבור עתידי למערכת חשבוניות
+  invoiceProvider String?
+  invoiceId       String?
+  invoiceUrl      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments  Payment[]
+  messages  MessageLog[]
+  documents Document[]
+
+  @@index([startAt])
+  @@index([status])
+  @@index([customerId])
+}
+
+/// תשלום / מקדמה
+model Payment {
+  id            String   @id @default(cuid())
+  eventId       String
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  amount        Int
+  isDeposit     Boolean  @default(false)
+  method        String   @default("TRANSFER") // CASH | BIT | PAYBOX | TRANSFER | CHECK | CREDIT
+  paidAt        DateTime @default(now())
+  note          String?
+  receiptNumber String? // מספר קבלה מסאמיט / iCount
+  receiptUrl    String?
+  createdAt     DateTime @default(now())
+
+  @@index([eventId])
+}
+
+/// מסמך (הצעת מחיר / הסכם / טופס חתום)
+model Document {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  eventId    String?
+  event      Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  title      String
+  url        String
+  signed     Boolean   @default(false)
+  signedAt   DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+/// תבניות הודעות וואטסאפ
+model MessageTemplate {
+  key         String   @id // REMINDER_BEFORE | THANKS_PAYMENT | PAYMENT_FOLLOWUP | MANUAL_REMINDER
+  name        String
+  description String?
+  body        String
+  active      Boolean  @default(true)
+  sendHour    Int      @default(10) // שעה (שעון ישראל) שבה ההודעה האוטומטית יוצאת
+  offsetDays  Int      @default(0) // ימים ביחס לנקודת הטריגר (ראו src/lib/automations.ts)
+  updatedAt   DateTime @updatedAt
+}
+
+/// יומן הודעות שנשלחו (גם מונע שליחה כפולה של טריגר)
+model MessageLog {
+  id         String    @id @default(cuid())
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  eventId    String?
+  event      Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  trigger    String // REMINDER_BEFORE | THANKS_PAYMENT | PAYMENT_FOLLOWUP | MANUAL
+  dedupeKey  String?   @unique // "TRIGGER:eventId" לטריגרים אוטומטיים
+  phone      String
+  body       String
+  provider   String
+  status     String // SENT | FAILED | MOCK
+  providerId String?
+  error      String?
+  createdAt  DateTime  @default(now())
+
+  @@index([eventId, trigger])
+  @@index([createdAt])
+}
+
+/// הגדרות כלליות (פרטי תשלום, שם העסק וכו')
+model Setting {
+  key   String @id
+  value String
+}
