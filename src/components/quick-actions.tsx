@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { CheckCircle2, MessageCircle, Copy, Send, ExternalLink } from "lucide-react";
-import { duplicateEvent, markPaid, previewMessage, sendManualMessage } from "@/app/actions";
+import { duplicateEvent, logManualSent, markPaid, previewMessage, sendManualMessage } from "@/app/actions";
 import { PAYMENT_METHODS } from "@/lib/constants";
 import { ils, waHref, cn } from "@/lib/format";
 import { Sheet } from "./sheet";
@@ -20,6 +20,7 @@ export function QuickActions({ eventId, balance, compact = false }: { eventId: s
   const [tpl, setTpl] = useState(balance > 0 ? "PAYMENT_FOLLOWUP" : "REMINDER_BEFORE");
   const [text, setText] = useState("");
   const [phone, setPhone] = useState("");
+  const [autoSend, setAutoSend] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [dupDate, setDupDate] = useState("");
 
@@ -30,6 +31,7 @@ export function QuickActions({ eventId, balance, compact = false }: { eventId: s
       const r = await previewMessage(eventId, key);
       setText(r.text);
       setPhone(r.phone);
+      setAutoSend(r.autoSend);
     });
   };
 
@@ -72,6 +74,12 @@ export function QuickActions({ eventId, balance, compact = false }: { eventId: s
         </div>
         <textarea className="input min-h-[260px] text-[15px]" value={text} onChange={(e) => setText(e.target.value)} placeholder={pending ? "טוענת…" : ""} />
         {result && <div className={cn("mt-3 rounded-2xl px-4 py-2 text-sm font-semibold", result.startsWith("✓") ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>{result}</div>}
+        {!autoSend ? (
+          <a className={cn("btn-wa mt-4 w-full", (!phone || !text) && "pointer-events-none opacity-50")} href={phone ? waHref(phone, text) : "#"} target="_blank" rel="noreferrer"
+            onClick={() => { const t = text; start(async () => { await logManualSent(eventId, t); setResult("✓ נפתח בוואטסאפ ונרשם ביומן"); }); }}>
+            <Send className="h-4 w-4" />פתיחה בוואטסאפ ושליחה
+          </a>
+        ) : (
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button className="btn-wa" disabled={pending || !text}
             onClick={() => start(async () => {
@@ -84,6 +92,7 @@ export function QuickActions({ eventId, balance, compact = false }: { eventId: s
             <ExternalLink className="h-4 w-4" />פתיחה בוואטסאפ
           </a>
         </div>
+        )}
       </Sheet>
 
       <Sheet open={sheet === "dup"} onClose={() => setSheet(null)} title="שכפול אירוע">

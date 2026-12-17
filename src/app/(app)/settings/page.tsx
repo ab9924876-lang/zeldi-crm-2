@@ -64,7 +64,7 @@ export default async function Settings() {
 
         <Section title="חיבורים">
           <div className="card space-y-2 p-4 text-sm">
-            <div className="flex justify-between"><span>וואטסאפ</span><b>{process.env.WHATSAPP_PROVIDER || "mock"}</b></div>
+            <div className="flex justify-between"><span>וואטסאפ</span><b>{(process.env.WHATSAPP_PROVIDER || "manual") === "manual" ? "ידני – אתה לוחץ שלח" : process.env.WHATSAPP_PROVIDER}</b></div>
             <div className="flex justify-between"><span>חשבוניות / קבלות</span><b>{inv ? inv.name : "לא מחובר (סאמיט / iCount – מוכן לחיבור)"}</b></div>
             <p className="pt-1 text-xs text-zeldi-purple/55">החיבורים מוגדרים במשתני הסביבה (.env) – ראו README.</p>
           </div>

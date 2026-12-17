@@ -106,7 +106,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                 <details key={m.id} className="p-3">
                   <summary className="flex cursor-pointer list-none items-center justify-between text-sm">
                     <span className="font-semibold">{TRIGGERS[m.trigger as TriggerKey] ?? m.trigger}</span>
-                    <span className="text-zeldi-purple/50">{fmtDateTime(m.createdAt)} · {m.status === "FAILED" ? `❌ ${m.error ?? ""}` : m.status === "MOCK" ? "🧪 בדיקה" : "✓ נשלח"}</span>
+                    <span className="text-zeldi-purple/50">{fmtDateTime(m.createdAt)} · {m.status === "FAILED" ? `נכשל ${m.error ?? ""}` : m.status === "MOCK" ? "בדיקה" : m.status === "TO_SEND" ? "מחכה לשליחה בדף הבית" : m.status === "SKIPPED" ? "דולג" : "נשלח"}</span>
                   </summary>
                   <p className="mt-2 whitespace-pre-line rounded-2xl bg-[#E7FFDB] p-3 text-sm">{m.body}</p>
                 </details>

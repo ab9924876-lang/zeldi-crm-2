@@ -8,6 +8,9 @@ import { TopBar } from "@/components/nav";
 import { EventRow } from "@/components/event-row";
 import { Empty, Page, Section, Stat } from "@/components/ui";
 import { Bokeh } from "@/components/brand";
+import { ToSendList } from "@/components/to-send-list";
+import { runAutomations } from "@/lib/automations";
+import { TRIGGERS, type TriggerKey } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +18,15 @@ export default async function Dashboard() {
   const now = nowIL();
   const today = startOfDay(now);
   const h = now.getHours();
+  // מכין את ההודעות של היום גם בלי לחכות להרצה היומית (בטוח להרצה חוזרת)
+  try { await runAutomations(); } catch (e) { console.error("automations", e); }
+
+  const toSend = await prisma.messageLog.findMany({
+    where: { status: "TO_SEND" },
+    orderBy: { createdAt: "asc" },
+    include: { customer: { select: { name: true } } },
+  });
+
   const greet = h < 12 ? "בוקר טוב" : h < 17 ? "צהריים טובים" : h < 21 ? "ערב טוב" : "לילה טוב";
 
   const [todayEvents, upcoming, debts, leads, tentative, monthCount] = await Promise.all([
@@ -58,6 +70,16 @@ export default async function Dashboard() {
           <Stat label="שריונים זמניים" value={tentative} href="/calendar?view=list&status=TENTATIVE" />
           <Stat label="לידים פתוחים" value={leads} tone="teal" href="/customers?stage=LEAD" />
         </div>
+
+        <Section title="הודעות לשליחה היום" action={toSend.length ? <span className="chip bg-[#25D366]/15 text-[#128C4A] ring-[#25D366]/30">{toSend.length}</span> : undefined}>
+          <ToSendList items={toSend.map((m) => ({
+            id: m.id,
+            name: m.customer?.name ?? m.phone,
+            trigger: TRIGGERS[m.trigger as TriggerKey] ?? m.trigger,
+            phone: m.phone,
+            body: m.body,
+          }))} />
+        </Section>
 
         <Section title="היום" action={<Link href="/calendar?view=day" className="text-sm font-semibold text-zeldi-mauve">ליומן ←</Link>}>
           {todayEvents.length ? <div className="space-y-2">{todayEvents.map((e) => <EventRow key={e.id} e={e} showDate={false} />)}</div>

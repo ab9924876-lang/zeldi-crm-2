@@ -8,6 +8,7 @@ import { AUTH_COOKIE, sessionToken } from "@/lib/auth";
 import { fromILInput, ymd } from "@/lib/dates";
 import { recalcPaid } from "@/lib/money";
 import { buildMessage, sendAndLog } from "@/lib/messaging";
+import { whatsappProvider } from "@/lib/whatsapp";
 import { runAutomations } from "@/lib/automations";
 import { SETTING_DEFAULTS, type SettingKey } from "@/lib/settings";
 
@@ -231,7 +232,29 @@ export async function deletePayment(id: string) {
 
 export async function previewMessage(eventId: string, templateKey: string) {
   const { text, event } = await buildMessage(eventId, templateKey);
-  return { text, phone: event.customer.phone };
+  const p = whatsappProvider();
+  return { text, phone: event.customer.phone, autoSend: p === "greenapi" || p === "cloud" };
+}
+
+/** הודעה מהרשימה "לשליחה היום" נפתחה בוואטסאפ – מסמנים כנשלחה (הזמן נשמר כזמן השליחה) */
+export async function markMessageSent(id: string) {
+  await prisma.messageLog.updateMany({ where: { id, status: "TO_SEND" }, data: { status: "SENT", createdAt: new Date() } });
+  refresh();
+}
+
+/** דילוג על הודעה מהרשימה – לא תישלח ולא תיווצר שוב */
+export async function skipMessage(id: string) {
+  await prisma.messageLog.updateMany({ where: { id, status: "TO_SEND" }, data: { status: "SKIPPED" } });
+  refresh();
+}
+
+/** נשלחה ידנית מכרטיס האירוע דרך וואטסאפ – רק רושמים ביומן */
+export async function logManualSent(eventId: string, text: string) {
+  const e = await prisma.event.findUniqueOrThrow({ where: { id: eventId }, include: { customer: true } });
+  await prisma.messageLog.create({
+    data: { phone: e.customer.phone, body: text, trigger: "MANUAL", customerId: e.customerId, eventId, provider: "manual", status: "SENT" },
+  });
+  refresh();
 }
 
 export async function sendManualMessage(eventId: string, text: string) {

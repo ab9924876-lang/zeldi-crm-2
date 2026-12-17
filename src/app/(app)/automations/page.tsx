@@ -40,11 +40,11 @@ export default async function Automations() {
           <div className="flex items-center justify-between">
             <div>
               <div className="text-sm text-zeldi-purple/60">ספק וואטסאפ</div>
-              <div className="font-display text-lg font-bold text-zeldi-purple">{provider === "greenapi" ? "Green API" : provider === "cloud" ? "WhatsApp Cloud API" : "מצב בדיקה (לא שולח באמת)"}</div>
+              <div className="font-display text-lg font-bold text-zeldi-purple">{provider === "greenapi" ? "Green API" : provider === "cloud" ? "WhatsApp Cloud API" : provider === "manual" ? "ידני – אתה לוחץ שלח" : "מצב בדיקה (לא שולח באמת)"}</div>
             </div>
             <span className={cn("chip", provider === "mock" ? "bg-amber-50 text-amber-800 ring-amber-200" : "bg-emerald-50 text-emerald-700 ring-emerald-200")}>{provider === "mock" ? "בדיקה" : "פעיל"}</span>
           </div>
-          <p className="text-xs text-zeldi-purple/55">האוטומציות רצות כל 15 דקות (Cron). הודעה לא נשלחת פעמיים לאותו אירוע. ניתן לכבות אוטומציות לאירוע ספציפי בטופס האירוע. פרטי התשלום והחתימה נערכים ב<Link href="/settings" className="font-semibold text-zeldi-mauve">הגדרות</Link>.</p>
+          <p className="text-xs text-zeldi-purple/55">{provider === "manual" && <>ההודעות מוכנות כל בוקר ברשימה &quot;הודעות לשליחה היום&quot; בדף הבית. לוחצים &quot;שליחה&quot;, הוואטסאפ שלך נפתח עם ההודעה, ושולחים. </>}האוטומציות רצות כל בוקר ובכל כניסה לדף הבית. הודעה לא נשלחת פעמיים לאותו אירוע. ניתן לכבות אוטומציות לאירוע ספציפי בטופס האירוע. פרטי התשלום והחתימה נערכים ב<Link href="/settings" className="font-semibold text-zeldi-mauve">הגדרות</Link>.</p>
           <RunAutomations />
         </div>
 
@@ -63,7 +63,7 @@ export default async function Automations() {
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-sm">
                   <span className="min-w-0 flex-1 truncate"><b>{m.customer?.name ?? m.phone}</b> · {TRIGGERS[m.trigger as TriggerKey] ?? m.trigger}</span>
                   <span className="shrink-0 text-zeldi-purple/50">{fmtDateTime(m.createdAt)}</span>
-                  <span>{m.status === "FAILED" ? "❌" : m.status === "MOCK" ? "🧪" : m.status === "PENDING" ? "⏳" : "✓"}</span>
+                  <span className="shrink-0 text-xs font-semibold">{m.status === "FAILED" ? "נכשל" : m.status === "MOCK" ? "בדיקה" : m.status === "PENDING" ? "בתהליך" : m.status === "TO_SEND" ? "מחכה לשליחה" : m.status === "SKIPPED" ? "דולג" : "נשלח"}</span>
                 </summary>
                 {m.error && <div className="mt-2 text-sm text-rose-600">{m.error}</div>}
                 <p className="mt-2 whitespace-pre-line rounded-2xl bg-[#E7FFDB] p-3 text-sm">{m.body}</p>

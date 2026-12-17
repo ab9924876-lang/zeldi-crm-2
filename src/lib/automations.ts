@@ -66,7 +66,7 @@ export async function runAutomations(now: Date = new Date()): Promise<Automation
         status: "CONFIRMED",
         autoMessages: true,
         startAt: { gte: addDays(todayStart, 1), lt: addDays(todayStart, t1.offsetDays + 1) },
-        messages: { none: { trigger: "REMINDER_BEFORE", status: { in: ["SENT", "MOCK", "PENDING"] } } },
+        messages: { none: { trigger: "REMINDER_BEFORE", status: { in: ["SENT", "MOCK", "PENDING", "TO_SEND", "SKIPPED"] } } },
       },
       select: { id: true },
     });
@@ -82,7 +82,7 @@ export async function runAutomations(now: Date = new Date()): Promise<Automation
         status: "COMPLETED",
         autoMessages: true,
         startAt: { gte: addDays(todayStart, -(t2.offsetDays + 1)), lt: addDays(todayStart, -(t2.offsetDays - 1)) },
-        messages: { none: { trigger: "THANKS_PAYMENT", status: { in: ["SENT", "MOCK", "PENDING"] } } },
+        messages: { none: { trigger: "THANKS_PAYMENT", status: { in: ["SENT", "MOCK", "PENDING", "TO_SEND", "SKIPPED"] } } },
       },
       select: { id: true, startAt: true },
     });
@@ -95,12 +95,12 @@ export async function runAutomations(now: Date = new Date()): Promise<Automation
     const logs = await prisma.messageLog.findMany({
       where: {
         trigger: "THANKS_PAYMENT",
-        status: { in: ["SENT", "MOCK"] },
+        status: { in: ["SENT", "MOCK"] }, // רק אחרי שהודעת התודה באמת נשלחה (בשליחה ידנית: createdAt = זמן הלחיצה)
         createdAt: { lt: new Date(nowMs), gte: addDays(todayStart, -(t3.offsetDays + 7)) },
         event: {
           status: { not: "CANCELLED" },
           autoMessages: true,
-          messages: { none: { trigger: "PAYMENT_FOLLOWUP", status: { in: ["SENT", "MOCK", "PENDING"] } } },
+          messages: { none: { trigger: "PAYMENT_FOLLOWUP", status: { in: ["SENT", "MOCK", "PENDING", "TO_SEND", "SKIPPED"] } } },
         },
       },
       include: { event: true },

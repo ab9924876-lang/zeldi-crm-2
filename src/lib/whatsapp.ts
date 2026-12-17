@@ -1,15 +1,16 @@
-// שכבת שליחת וואטסאפ – Green API / WhatsApp Cloud API / mock
+// שכבת שליחת וואטסאפ – ידני (ברירת מחדל, חינמי) / Green API / WhatsApp Cloud API / mock
+// ידני: ההודעה נכנסת לרשימת "הודעות לשליחה" בדף הבית, ובלחיצה נפתח וואטסאפ עם הטקסט מוכן.
 import { toIntlPhone } from "./format";
 
 export type SendResult = {
   provider: string;
-  status: "SENT" | "FAILED" | "MOCK";
+  status: "SENT" | "FAILED" | "MOCK" | "TO_SEND";
   providerId?: string;
   error?: string;
 };
 
 export function whatsappProvider() {
-  return (process.env.WHATSAPP_PROVIDER || "mock").toLowerCase();
+  return (process.env.WHATSAPP_PROVIDER || "manual").toLowerCase();
 }
 
 export async function sendWhatsApp(phone: string, message: string): Promise<SendResult> {
@@ -17,6 +18,7 @@ export async function sendWhatsApp(phone: string, message: string): Promise<Send
   const to = toIntlPhone(phone);
   if (!/^\d{9,15}$/.test(to)) return { provider, status: "FAILED", error: `מספר טלפון לא תקין: ${phone}` };
 
+  if (provider === "manual") return { provider, status: "TO_SEND" };
   try {
     if (provider === "greenapi") return await sendGreenApi(to, message);
     if (provider === "cloud") return await sendCloudApi(to, message);
