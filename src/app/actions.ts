@@ -9,6 +9,7 @@ import { fromILInput, ymd } from "@/lib/dates";
 import { recalcPaid } from "@/lib/money";
 import { buildMessage, sendAndLog } from "@/lib/messaging";
 import { whatsappProvider } from "@/lib/whatsapp";
+import { importLeadme, type LeadmeExport } from "@/lib/leadme-import";
 import { runAutomations } from "@/lib/automations";
 import { SETTING_DEFAULTS, type SettingKey } from "@/lib/settings";
 
@@ -262,6 +263,21 @@ export async function sendManualMessage(eventId: string, text: string) {
   const log = await sendAndLog({ phone: e.customer.phone, body: text, trigger: "MANUAL", customerId: e.customerId, eventId });
   refresh();
   return { status: log?.status, error: log?.error };
+}
+
+/* ---------------- ייבוא מלידמי ---------------- */
+
+export async function importLeadmeAction(text: string, execute: boolean) {
+  let data: LeadmeExport;
+  try {
+    data = JSON.parse(text);
+    if (!Array.isArray(data.deals) || !Array.isArray(data.meetings) || !Array.isArray(data.leads)) throw new Error();
+  } catch {
+    return { error: "זה לא קובץ הייצוא של לידמי" };
+  }
+  const r = await importLeadme(data, execute ? prisma : null);
+  if (execute) refresh();
+  return r;
 }
 
 /* ---------------- תבניות, הגדרות, אוטומציות ---------------- */

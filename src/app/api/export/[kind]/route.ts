@@ -4,7 +4,7 @@
 import { prisma } from "@/lib/db";
 import { ACTIVITY_TYPES, CUSTOMER_KINDS, CUSTOMER_STAGES, EVENT_STATUS, PAYMENT_STATUS } from "@/lib/constants";
 import { dayDiff, hm, ymd } from "@/lib/dates";
-import { balanceOf, paymentStatusOf } from "@/lib/money";
+import { balanceOf, debtSince, paymentStatusOf } from "@/lib/money";
 import { prettyPhone } from "@/lib/format";
 
 // טלפון עם מקפים, כדי שאקסל לא יוריד את ה-0 שבהתחלה
@@ -66,7 +66,7 @@ async function events() {
 async function debts() {
   // אותו חישוב כמו במסך "גבייה וחובות"
   const list = await prisma.event.findMany({
-    where: { status: "COMPLETED", paidAmount: { lt: prisma.event.fields.price } },
+    where: { status: "COMPLETED", paidAmount: { lt: prisma.event.fields.price }, startAt: { gte: debtSince() } },
     orderBy: { startAt: "asc" },
     include: { customer: true },
   });

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { ACTIVITY_TYPES, TRIGGERS, type ActivityType, type TriggerKey } from "@/lib/constants";
 import { dayDiff, fmtDate, fmtDateTime } from "@/lib/dates";
 import { cn, ils } from "@/lib/format";
-import { balanceOf, paymentStatusOf } from "@/lib/money";
+import { balanceOf, debtSince, DEBT_MONTHS, paymentStatusOf } from "@/lib/money";
 import { TopBar } from "@/components/nav";
 import { ActivityIcon, CallWaButtons, Empty, ExportButton, Page, PayChip } from "@/components/ui";
 import { QuickActions } from "@/components/quick-actions";
@@ -21,7 +21,7 @@ const BUCKETS = [
 export default async function Collections({ searchParams }: { searchParams: Promise<{ b?: string }> }) {
   const { b = "all" } = await searchParams;
   const events = await prisma.event.findMany({
-    where: { status: "COMPLETED", paidAmount: { lt: prisma.event.fields.price } },
+    where: { status: "COMPLETED", paidAmount: { lt: prisma.event.fields.price }, startAt: { gte: debtSince() } },
     include: {
       customer: true,
       messages: { where: { trigger: { in: ["THANKS_PAYMENT", "PAYMENT_FOLLOWUP", "MANUAL"] }, status: { not: "FAILED" } }, orderBy: { createdAt: "desc" }, take: 1 },
@@ -42,7 +42,7 @@ export default async function Collections({ searchParams }: { searchParams: Prom
         <div className="relative overflow-hidden rounded-3xl bg-zeldi-purple p-5 text-white shadow-card rounded-br-curve">
           <div className="text-sm text-white/70">סה״כ פתוח לגבייה</div>
           <div className="font-display text-4xl font-extrabold">{ils(total)}</div>
-          <div className="mt-1 text-sm text-zeldi-star">{rows.length} אירועים שהסתיימו וטרם שולמו במלואם</div>
+          <div className="mt-1 text-sm text-zeldi-star">{rows.length} אירועים שהסתיימו וטרם שולמו במלואם · מ-{DEBT_MONTHS} החודשים האחרונים</div>
         </div>
 
         <div className="no-scrollbar flex gap-2 overflow-x-auto">

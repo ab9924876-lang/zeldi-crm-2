@@ -3,7 +3,7 @@ import { addDays, addMonths, startOfDay, startOfMonth } from "date-fns";
 import { prisma } from "@/lib/db";
 import { nowIL, fmtDateLong, dayDiff } from "@/lib/dates";
 import { ils } from "@/lib/format";
-import { balanceOf } from "@/lib/money";
+import { balanceOf, debtSince } from "@/lib/money";
 import { TopBar } from "@/components/nav";
 import { EventRow } from "@/components/event-row";
 import { Empty, Page, Section, Stat } from "@/components/ui";
@@ -40,7 +40,7 @@ export default async function Dashboard() {
       include: { customer: true, operator: true },
       orderBy: { startAt: "asc" },
     }),
-    prisma.event.findMany({ where: { status: "COMPLETED" }, select: { price: true, paidAmount: true, startAt: true } }),
+    prisma.event.findMany({ where: { status: "COMPLETED", startAt: { gte: debtSince() } }, select: { price: true, paidAmount: true, startAt: true } }),
     prisma.customer.count({ where: { stage: "LEAD" } }),
     prisma.event.count({ where: { status: "TENTATIVE", startAt: { gte: today } } }),
     prisma.event.count({

@@ -19,3 +19,11 @@ export async function recalcPaid(eventId: string) {
 export function depositOf(payments: { amount: number; isDeposit: boolean }[]) {
   return payments.filter((p) => p.isDeposit).reduce((s, p) => s + p.amount, 0);
 }
+
+/** חובות נספרים רק מהשנה וחצי האחרונה (חובות ישנים יותר מלידמי לא אמינים) */
+export const DEBT_MONTHS = 18;
+export function debtSince(now: Date = new Date()) {
+  const d = new Date(now);
+  d.setMonth(d.getMonth() - DEBT_MONTHS);
+  return d;
+}

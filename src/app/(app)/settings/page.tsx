@@ -4,6 +4,9 @@ import { invoiceProvider } from "@/lib/invoicing";
 import { logout, saveOperator, toggleOperator, updateSettings } from "@/app/actions";
 import { TopBar } from "@/components/nav";
 import { ExportButton, Page, Section } from "@/components/ui";
+import { LeadmeImport } from "@/components/leadme-import";
+
+export const maxDuration = 60;
 import { Submit } from "@/components/submit";
 import { Logo, ContactBar } from "@/components/brand";
 import { cn } from "@/lib/format";
@@ -60,6 +63,10 @@ export default async function Settings() {
             <ExportButton kind="events" label="כל האירועים" />
             <ExportButton kind="debts" label="מי חייב כסף" />
           </div>
+        </Section>
+
+        <Section title="ייבוא מלידמי">
+          <LeadmeImport />
         </Section>
 
         <Section title="חיבורים">

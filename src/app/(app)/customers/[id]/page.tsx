@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { CUSTOMER_KINDS, CUSTOMER_STAGES, TRIGGERS, type TriggerKey } from "@/lib/constants";
 import { cn, ils, prettyPhone } from "@/lib/format";
 import { fmtDate, fmtDateTime } from "@/lib/dates";
-import { balanceOf, depositOf } from "@/lib/money";
+import { balanceOf, debtSince, depositOf } from "@/lib/money";
 import { addDocument, toggleDocumentSigned } from "@/app/actions";
 import { TopBar } from "@/components/nav";
 import { CallWaButtons, Empty, Page, Section } from "@/components/ui";
@@ -34,7 +34,8 @@ export default async function CustomerCard({ params }: { params: Promise<{ id: s
   const upcoming = active.filter((e) => e.startAt.getTime() >= now - 12 * 3600e3).sort((a, b) => +a.startAt - +b.startAt);
   const main = upcoming[0] ?? active[0] ?? c.events[0];
   const history = c.events.filter((e) => e.id !== main?.id);
-  const totalOpen = active.filter((e) => e.status === "COMPLETED").reduce((s, e) => s + balanceOf(e), 0);
+  const since = debtSince();
+  const totalOpen = active.filter((e) => e.status === "COMPLETED" && e.startAt >= since).reduce((s, e) => s + balanceOf(e), 0);
   const totalPaid = c.events.reduce((s, e) => s + e.paidAmount, 0);
   const stage = CUSTOMER_STAGES[c.stage as keyof typeof CUSTOMER_STAGES];
 
