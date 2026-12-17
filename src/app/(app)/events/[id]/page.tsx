@@ -30,13 +30,13 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     <>
       <TopBar title={e.customer.name} back={`/customers/${e.customerId}`} action={<Link href={`/events/${id}/edit`} className="btn-ghost h-10 px-3"><Pencil className="h-4 w-4" />עריכה</Link>} />
       <Page className="max-w-3xl">
-        <Link href={`/customers/${e.customerId}`} className="card flex items-center justify-between p-4">
-          <div>
+        <div className="card flex items-center justify-between gap-3 p-4">
+          <Link href={`/customers/${e.customerId}`} className="min-w-0 flex-1">
             <div className="font-bold">{e.customer.name}</div>
             <div className="text-sm text-zeldi-purple/60" dir="ltr" style={{ textAlign: "right" }}>{prettyPhone(e.customer.phone)}</div>
-          </div>
+          </Link>
           <CallWaButtons phone={e.customer.phone} size="sm" />
-        </Link>
+        </div>
 
         <EventHero event={e} label="האירוע" deposit={depositOf(e.payments)} />
         <QuickActions eventId={e.id} balance={balance} />
