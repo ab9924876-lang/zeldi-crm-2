@@ -5,7 +5,7 @@ import { dayDiff, fmtDate, fmtDateTime } from "@/lib/dates";
 import { cn, ils } from "@/lib/format";
 import { balanceOf, paymentStatusOf } from "@/lib/money";
 import { TopBar } from "@/components/nav";
-import { ActivityIcon, CallWaButtons, Empty, Page, PayChip } from "@/components/ui";
+import { ActivityIcon, CallWaButtons, Empty, ExportButton, Page, PayChip } from "@/components/ui";
 import { QuickActions } from "@/components/quick-actions";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function Collections({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <TopBar title="גבייה וחובות" />
+      <TopBar title="גבייה וחובות" action={<ExportButton kind="debts" />} />
       <Page className="space-y-4">
         <div className="relative overflow-hidden rounded-3xl bg-zeldi-purple p-5 text-white shadow-card rounded-br-curve">
           <div className="text-sm text-white/70">סה״כ פתוח לגבייה</div>

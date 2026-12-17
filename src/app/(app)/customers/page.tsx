@@ -5,7 +5,7 @@ import { CUSTOMER_KINDS, CUSTOMER_STAGES } from "@/lib/constants";
 import { cn, prettyPhone } from "@/lib/format";
 import { fmtDate } from "@/lib/dates";
 import { TopBar } from "@/components/nav";
-import { CallWaButtons, Empty, Page } from "@/components/ui";
+import { CallWaButtons, Empty, ExportButton, Page } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "לקוחות" };
@@ -28,7 +28,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <TopBar title="לקוחות ולידים" action={<Link href="/customers/new" className="btn-primary h-10 px-3 text-sm"><UserPlus className="h-4 w-4" />חדש</Link>} />
+      <TopBar title="לקוחות ולידים" action={<><ExportButton kind="customers" /><Link href="/customers/new" className="btn-primary h-10 px-3 text-sm" aria-label="לקוח חדש"><UserPlus className="h-4 w-4" /><span className="hidden sm:inline">חדש</span></Link></>} />
       <Page className="space-y-4">
         <form className="relative">
           <Search className="pointer-events-none absolute right-4 top-3.5 h-5 w-5 text-zeldi-purple/40" />

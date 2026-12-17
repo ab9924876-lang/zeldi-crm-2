@@ -3,7 +3,7 @@ import { getSettings } from "@/lib/settings";
 import { invoiceProvider } from "@/lib/invoicing";
 import { logout, saveOperator, toggleOperator, updateSettings } from "@/app/actions";
 import { TopBar } from "@/components/nav";
-import { Page, Section } from "@/components/ui";
+import { ExportButton, Page, Section } from "@/components/ui";
 import { Submit } from "@/components/submit";
 import { Logo, ContactBar } from "@/components/brand";
 import { cn } from "@/lib/format";
@@ -52,6 +52,14 @@ export default async function Settings() {
             </div>
             <Submit className="w-full">שמירה</Submit>
           </form>
+        </Section>
+
+        <Section title="הורדה לאקסל">
+          <div className="grid gap-2 sm:grid-cols-3">
+            <ExportButton kind="customers" label="כל הלקוחות והלידים" />
+            <ExportButton kind="events" label="כל האירועים" />
+            <ExportButton kind="debts" label="מי חייב כסף" />
+          </div>
         </Section>
 
         <Section title="חיבורים">

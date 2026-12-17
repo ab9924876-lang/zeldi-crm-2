@@ -7,7 +7,7 @@ import { fmtDateLong, fmtDayMonth, fmtMonthTitle, fmtWeekday, parseAnchor, range
 import { cn } from "@/lib/format";
 import { TopBar } from "@/components/nav";
 import { EventRow } from "@/components/event-row";
-import { Empty, Page } from "@/components/ui";
+import { Empty, ExportButton, Page } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "יומן" };
@@ -58,7 +58,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <TopBar title="יומן אירועים" />
+      <TopBar title="יומן אירועים" action={<ExportButton kind="events" />} />
       <Page className="space-y-4">
         {/* בחירת תצוגה */}
         <div className="flex rounded-2xl bg-white p-1 shadow-card ring-1 ring-zeldi-line">

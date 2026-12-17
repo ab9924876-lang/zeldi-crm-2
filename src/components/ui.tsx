@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone, MessageCircle, Drum, Zap, Castle, Footprints, School, GraduationCap, PartyPopper, Music, Sparkles, type LucideIcon } from "lucide-react";
+import { Phone, MessageCircle, Drum, Zap, Castle, Footprints, School, GraduationCap, PartyPopper, Music, Sparkles, FileSpreadsheet, type LucideIcon } from "lucide-react";
 import { ACTIVITY_TYPES, EVENT_STATUS, PAYMENT_STATUS, type ActivityType, type EventStatus, type PaymentStatus } from "@/lib/constants";
 import { cn, telHref, waHref } from "@/lib/format";
 
@@ -24,6 +24,23 @@ const ACTIVITY_ICONS: Record<ActivityType, LucideIcon> = {
   DANCE: Music,
   OTHER: Sparkles,
 };
+
+/** כפתור הורדה לאקסל */
+export function ExportButton({ kind, label }: { kind: "customers" | "events" | "debts"; label?: string }) {
+  if (label) {
+    return (
+      <a href={`/api/export/${kind}`} download className="btn-soft h-12 w-full justify-start px-4 text-sm">
+        <FileSpreadsheet className="h-5 w-5 text-emerald-600" />{label}
+      </a>
+    );
+  }
+  return (
+    <a href={`/api/export/${kind}`} download aria-label="הורדה לאקסל" title="הורדה לאקסל"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-emerald-600 ring-1 ring-zeldi-line hover:bg-zeldi-mist">
+      <FileSpreadsheet className="h-5 w-5" />
+    </a>
+  );
+}
 
 /** ציור נקי לכל סוג הפעלה (במקום אימוג'י) */
 export function ActivityIcon({ type, className }: { type: string; className?: string }) {
