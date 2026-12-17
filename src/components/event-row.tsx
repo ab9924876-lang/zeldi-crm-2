@@ -4,7 +4,7 @@ import { ACTIVITY_TYPES, type ActivityType } from "@/lib/constants";
 import { fmtDate, hm } from "@/lib/dates";
 import { ils, cn } from "@/lib/format";
 import { paymentStatusOf } from "@/lib/money";
-import { PayChip, StatusChip } from "./ui";
+import { ActivityIcon, PayChip, StatusChip } from "./ui";
 
 type E = Event & { customer?: Customer; operator?: Operator | null };
 
@@ -13,7 +13,7 @@ export function EventRow({ e, showDate = true, showCustomer = true }: { e: E; sh
   return (
     <Link href={`/events/${e.id}`} className={cn("card flex items-stretch gap-3 p-3 active:bg-zeldi-mist", e.status === "CANCELLED" && "opacity-60")}>
       <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-2xl text-white" style={{ background: act.color }}>
-        <span className="text-lg leading-none">{act.emoji}</span>
+        <ActivityIcon type={e.activityType} className="h-5 w-5" />
         <span className="mt-1 text-[13px] font-bold">{hm(e.startAt)}</span>
       </div>
       <div className="min-w-0 flex-1">

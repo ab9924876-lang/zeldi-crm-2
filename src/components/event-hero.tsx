@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Clock, MapPin, Users, UserRound, Phone } from "lucide-react";
 import type { Event, Operator } from "@prisma/client";
 import { Bokeh } from "./brand";
-import { StatusChip, PayChip } from "./ui";
+import { ActivityIcon, StatusChip, PayChip } from "./ui";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/constants";
 import { fmtDateLong, hm, dayDiff } from "@/lib/dates";
 import { ils, prettyPhone, telHref } from "@/lib/format";
@@ -35,7 +35,7 @@ export function EventHero({
           <span className="rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold backdrop-blur">{label} · {when}</span>
           <StatusChip status={event.status} />
         </div>
-        <div className="relative mt-3 text-3xl leading-none">{act.emoji}</div>
+        <div className="relative mt-3 grid h-11 w-11 place-items-center rounded-2xl bg-white/20 backdrop-blur"><ActivityIcon type={event.activityType} className="h-6 w-6" /></div>
         <h3 className="relative mt-1 font-display text-2xl font-extrabold leading-tight drop-shadow-sm">
           {event.equipmentDetails || act.label}
         </h3>

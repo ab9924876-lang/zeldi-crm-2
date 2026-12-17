@@ -5,7 +5,7 @@ import { dayDiff, fmtDate, fmtDateTime } from "@/lib/dates";
 import { cn, ils } from "@/lib/format";
 import { balanceOf, paymentStatusOf } from "@/lib/money";
 import { TopBar } from "@/components/nav";
-import { CallWaButtons, Empty, Page, PayChip } from "@/components/ui";
+import { ActivityIcon, CallWaButtons, Empty, Page, PayChip } from "@/components/ui";
 import { QuickActions } from "@/components/quick-actions";
 
 export const dynamic = "force-dynamic";
@@ -69,7 +69,7 @@ export default async function Collections({ searchParams }: { searchParams: Prom
                     </div>
                     <Link href={`/events/${e.id}`} className="min-w-0 flex-1">
                       <div className="truncate font-bold">{e.customer.name}</div>
-                      <div className="truncate text-sm text-zeldi-purple/65">{act.emoji} {e.equipmentDetails || act.label} · {fmtDate(e.startAt)}</div>
+                      <div className="truncate text-sm text-zeldi-purple/65"><ActivityIcon type={e.activityType} className="inline h-3.5 w-3.5 align-[-2px]" /> {e.equipmentDetails || act.label} · {fmtDate(e.startAt)}</div>
                       <div className="mt-1 flex items-center gap-2">
                         <span className="font-display text-lg font-extrabold text-zeldi-mauve">{ils(balance)}</span>
                         <span className="text-xs text-zeldi-purple/50">מתוך {ils(e.price)}</span>

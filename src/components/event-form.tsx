@@ -4,6 +4,7 @@ import type { Event, Operator } from "@prisma/client";
 import { ACTIVITY_TYPES, CUSTOMER_KINDS, EVENT_STATUS, PAYMENT_METHODS } from "@/lib/constants";
 import { cn } from "@/lib/format";
 import { Submit } from "./submit";
+import { ActivityIcon } from "./ui";
 
 type Cust = { id: string; name: string; phone: string };
 
@@ -87,7 +88,7 @@ export function EventForm({
             <button key={k} type="button" onClick={() => setType(k)}
               className={cn("flex flex-col items-center gap-1 rounded-2xl px-1 py-3 text-[12px] font-semibold ring-1 transition", type === k ? "text-white ring-transparent" : "bg-zeldi-mist text-zeldi-purple ring-zeldi-line")}
               style={type === k ? { background: a.color } : undefined}>
-              <span className="text-xl">{a.emoji}</span>{a.label}
+              <ActivityIcon type={k} className="h-6 w-6" />{a.label}
             </button>
           ))}
         </div>
@@ -187,7 +188,7 @@ export function EventForm({
         </label>
       </div>
 
-      <Submit className="h-14 w-full bg-hero text-lg">{event ? "שמירת אירוע" : "יצירת אירוע ✨"}</Submit>
+      <Submit className="h-14 w-full bg-hero text-lg">{event ? "שמירת אירוע" : "יצירת אירוע"}</Submit>
     </form>
   );
 }

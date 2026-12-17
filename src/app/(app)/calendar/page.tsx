@@ -82,7 +82,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             {filtersOn && <Link href={`/calendar?view=${view}&date=${selKey}`} className="mr-auto text-xs text-zeldi-mauve">ניקוי</Link>}
           </summary>
           <div className="mt-3 space-y-3">
-            <FilterRow label="ציוד / הפעלה" items={Object.entries(ACTIVITY_TYPES).map(([k, a]) => [k, `${a.emoji} ${a.label}`])} current={sp.type} make={(v) => href({ type: v })} />
+            <FilterRow label="ציוד / הפעלה" items={Object.entries(ACTIVITY_TYPES).map(([k, a]) => [k, a.label])} current={sp.type} make={(v) => href({ type: v })} />
             <FilterRow label="מפעילה" items={[...operators.map((o) => [o.id, o.name] as [string, string]), ["none", "לא שובצה"]]} current={sp.operator} make={(v) => href({ operator: v })} />
             <FilterRow label="סטטוס" items={Object.entries(EVENT_STATUS).map(([k, s]) => [k, s.label])} current={sp.status} make={(v) => href({ status: v })} />
           </div>
@@ -112,7 +112,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       <div className="mt-1 hidden space-y-0.5 lg:block">
                         {list.slice(0, 3).map((e) => (
                           <div key={e.id} className="truncate rounded-md px-1 text-[11px] font-semibold text-white" style={{ background: ACTIVITY_TYPES[e.activityType as ActivityType]?.color, opacity: e.status === "TENTATIVE" ? 0.6 : 1 }}>
-                            {ACTIVITY_TYPES[e.activityType as ActivityType]?.emoji} {e.customer.name}
+                            {e.customer.name}
                           </div>
                         ))}
                         {list.length > 3 && <div className="text-[11px] opacity-70">+{list.length - 3}</div>}

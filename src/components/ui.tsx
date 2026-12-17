@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone, MessageCircle } from "lucide-react";
+import { Phone, MessageCircle, Drum, Zap, Castle, Footprints, School, GraduationCap, PartyPopper, Music, Sparkles, type LucideIcon } from "lucide-react";
 import { ACTIVITY_TYPES, EVENT_STATUS, PAYMENT_STATUS, type ActivityType, type EventStatus, type PaymentStatus } from "@/lib/constants";
 import { cn, telHref, waHref } from "@/lib/format";
 
@@ -13,11 +13,29 @@ export function PayChip({ status, className }: { status: PaymentStatus; classNam
   return <span className={cn("chip", s.cls, className)}>{s.label}</span>;
 }
 
+const ACTIVITY_ICONS: Record<ActivityType, LucideIcon> = {
+  DRUMS: Drum,
+  ULTRA: Zap,
+  BOUNCY: Castle,
+  JUMP_SHOES: Footprints,
+  SCHOOL: School,
+  SEMINAR: GraduationCap,
+  PRIVATE: PartyPopper,
+  DANCE: Music,
+  OTHER: Sparkles,
+};
+
+/** ציור נקי לכל סוג הפעלה (במקום אימוג'י) */
+export function ActivityIcon({ type, className }: { type: string; className?: string }) {
+  const Icon = ACTIVITY_ICONS[type as ActivityType] ?? Sparkles;
+  return <Icon className={cn("shrink-0", className)} strokeWidth={2.2} aria-hidden />;
+}
+
 export function ActivityTag({ type, className }: { type: string; className?: string }) {
   const a = ACTIVITY_TYPES[type as ActivityType] ?? ACTIVITY_TYPES.OTHER;
   return (
     <span className={cn("inline-flex items-center gap-1 text-xs font-semibold", className)} style={{ color: a.color }}>
-      <span>{a.emoji}</span>{a.label}
+      <ActivityIcon type={type} className="h-3.5 w-3.5" />{a.label}
     </span>
   );
 }
